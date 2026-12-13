@@ -1,18 +1,25 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/entries/new_entry_screen.dart';
+import 'screens/insights/insights_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/auth_gate.dart';
+// TODO (Commit 7): Import models/journal_entry.dart and screens/entries/entry_detail_screen.dart
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // TODO (Setup): Run `flutterfire configure` and pass DefaultFirebaseOptions.currentPlatform
   await Firebase.initializeApp();
 
-  // todo: enable Firestore offline persistence here
+  FirebaseFirestore.instance.settings = const Settings(
+    persistenceEnabled: true,
+    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+  );
 
   runApp(const MentalZenApp());
 }
@@ -36,7 +43,11 @@ class MentalZenApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
             home: const AuthGate(),
-            // todo: Add named routes for /new-entry, /entry-detail, /insights
+            routes: {
+              '/new-entry': (_) => const NewEntryScreen(),
+              '/insights': (_) => const InsightsScreen(),
+            },
+            // TODO (Commit 7): Add onGenerateRoute for '/entry-detail' once EntryDetailScreen takes `entry`
           );
         },
       ),
