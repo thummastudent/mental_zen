@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 
+import 'models/journal_entry.dart';
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
+import 'screens/entries/entry_detail_screen.dart';
 import 'screens/entries/new_entry_screen.dart';
 import 'screens/insights/insights_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/auth_gate.dart';
-// TODO (Commit 7): Import models/journal_entry.dart and screens/entries/entry_detail_screen.dart
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +48,15 @@ class MentalZenApp extends StatelessWidget {
               '/new-entry': (_) => const NewEntryScreen(),
               '/insights': (_) => const InsightsScreen(),
             },
-            // TODO (Commit 7): Add onGenerateRoute for '/entry-detail' once EntryDetailScreen takes `entry`
+            onGenerateRoute: (settings) {
+              if (settings.name == '/entry-detail') {
+                final entry = settings.arguments as JournalEntry;
+                return MaterialPageRoute(
+                  builder: (_) => EntryDetailScreen(entry: entry),
+                );
+              }
+              return null;
+            },
           );
         },
       ),
