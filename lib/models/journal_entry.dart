@@ -1,5 +1,5 @@
-// todo: Implement JournalEntry model matching users/{uid}/entries/{entryId}
-// Fields: id, text, mood (1-5), tags, photoUrl, createdAt, aiTone, aiScore, aiConfidence, baselineTone
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class JournalEntry {
   final String id;
   final String text;
@@ -24,4 +24,28 @@ class JournalEntry {
     this.aiConfidence,
     this.baselineTone,
   });
+
+  factory JournalEntry.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? {};
+    return JournalEntry(
+      id: doc.id,
+      text: data['text'] as String? ?? '',
+      mood: (data['mood'] as num?)?.toInt() ?? 3,
+      tags: List<String>.from(data['tags'] ?? const []),
+      photoUrl: data['photoUrl'] as String?,
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      aiTone: data['aiTone'] as String?,
+      aiScore: (data['aiScore'] as num?)?.toDouble(),
+      aiConfidence: data['aiConfidence'] as String?,
+      baselineTone: data['baselineTone'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toClientMap() => {
+        'text': text,
+        'mood': mood,
+        'tags': tags,
+        'photoUrl': photoUrl,
+        'createdAt': Timestamp.fromDate(createdAt),
+      };
 }
