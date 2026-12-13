@@ -6,8 +6,6 @@ import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
 import 'theme/app_theme.dart';
 import 'widgets/auth_gate.dart';
-// todo: Import MainShell, NewEntryScreen, EntryDetailScreen, InsightsScreen
-// todo: Import cloud_firestore and enable offline persistence
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
