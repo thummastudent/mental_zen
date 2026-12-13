@@ -1,13 +1,26 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import '../screens/auth/login_signup_screen.dart';
+import '../screens/main_shell.dart';
 
-// todo: Listen to FirebaseAuth.instance.authStateChanges() for clean sign-in / sign-out routing
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const LoginSignupScreen();
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasData && snapshot.data != null) {
+          return const MainShell();
+        }
+        return const LoginSignupScreen();
+      },
+    );
   }
 }
