@@ -38,6 +38,10 @@ class FirestoreService {
     await _userDoc(uid).set({'fcmToken': token}, SetOptions(merge: true));
   }
 
+  Future<void> removeToken(String uid) async {
+    await _userDoc(uid).update({'fcmToken': FieldValue.delete()});
+  }
+
   Stream<List<JournalEntry>> streamEntries(String uid) {
     if (uid.isEmpty) return const Stream.empty();
     return _userDoc(uid)

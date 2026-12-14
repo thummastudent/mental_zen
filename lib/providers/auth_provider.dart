@@ -152,6 +152,16 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    final uid = currentUser?.uid;
+    if (uid != null) {
+      try {
+        await _firestoreService
+            .removeToken(uid)
+            .timeout(const Duration(seconds: 3));
+      } catch (e) {
+        debugPrint('could not remove token: $e');
+      }
+    }
     await _authService.signOut();
   }
 }
