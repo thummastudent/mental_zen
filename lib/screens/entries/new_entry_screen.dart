@@ -101,7 +101,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           mood: _mood,
           tags: _selectedTags.toList(),
           photoUrl: photoUrl,
-        );
+        ).timeout(const Duration(seconds: 3), onTimeout: () {});
       } else {
         await _firestore.addEntry(
           uid: uid,
@@ -109,7 +109,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
           mood: _mood,
           tags: _selectedTags.toList(),
           photoUrl: photoUrl,
-        );
+        ).timeout(const Duration(seconds: 3), onTimeout: () {});
       }
 
       if (mounted) Navigator.pop(context, true);
