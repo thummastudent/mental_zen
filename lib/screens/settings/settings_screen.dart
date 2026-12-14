@@ -19,7 +19,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final FirestoreService _firestore = FirestoreService();
   final StorageService _storage = StorageService();
-  TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
 
   @override
   void initState() {
@@ -163,6 +163,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SnackBar(
             content:
                 Text(e.message ?? 'Re-authentication failed. Please try again.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not delete everything. Please try again.'),
           ),
         );
       }

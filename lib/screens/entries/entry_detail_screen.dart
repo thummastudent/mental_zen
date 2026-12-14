@@ -2,8 +2,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/journal_entry.dart';
+import '../../services/config_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/storage_service.dart';
+import '../../services/tone_service.dart';
 import '../../theme/app_theme.dart';
 import 'new_entry_screen.dart';
 
@@ -53,11 +55,7 @@ class EntryDetailScreen extends StatelessWidget {
       builder: (context, snapshot) {
         final current = snapshot.data ?? entry;
         final dateStr = DateFormat.yMMMd().add_jm().format(current.createdAt);
-        final toneLabel = current.aiTone ?? current.baselineTone ?? 'Pending';
-        final confidence = current.aiConfidence ?? 'not sure';
-        final scoreText = current.aiScore != null
-            ? ', score: ${current.aiScore!.toStringAsFixed(2)}'
-            : '';
+        final toneText = ToneService.getToneText(current);
 
         return Scaffold(
           appBar: AppBar(title: const Text('Entry Detail')),
@@ -100,15 +98,16 @@ class EntryDetailScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: AppTheme.wireframeBox(context),
-                child: Text(
-                  'Tone: $toneLabel ($confidence$scoreText)',
-                  style: Theme.of(context).textTheme.bodyMedium,
+              if (ConfigService.toneCheckOn)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: AppTheme.wireframeBox(context),
+                  child: Text(
+                    toneText,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
-              ),
               const SizedBox(height: 18),
               Align(
                 alignment: Alignment.centerLeft,

@@ -18,7 +18,7 @@ class FirestoreService {
       'email': email,
       'createdAt': FieldValue.serverTimestamp(),
       'reminderTime': '20:00',
-    });
+    }, SetOptions(merge: true));
   }
 
   Future<String?> getReminderTime(String uid) async {
@@ -32,6 +32,14 @@ class FirestoreService {
     required String reminderTime,
   }) async {
     await _userDoc(uid).update({'reminderTime': reminderTime});
+  }
+
+  Future<void> saveToken(String uid, String token) async {
+    await _userDoc(uid).set({'fcmToken': token}, SetOptions(merge: true));
+  }
+
+  Future<void> removeToken(String uid) async {
+    await _userDoc(uid).update({'fcmToken': FieldValue.delete()});
   }
 
   Stream<List<JournalEntry>> streamEntries(String uid) {

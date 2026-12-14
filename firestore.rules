@@ -6,9 +6,17 @@ service cloud.firestore {
 
       match /entries/{entryId} {
         allow read, delete: if request.auth != null && request.auth.uid == uid;
-        allow create, update: if request.auth != null
+        allow create: if request.auth != null
           && request.auth.uid == uid
           && !request.resource.data.keys().hasAny([
+            'aiTone',
+            'aiScore',
+            'aiConfidence',
+            'baselineTone'
+          ]);
+        allow update: if request.auth != null
+          && request.auth.uid == uid
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
             'aiTone',
             'aiScore',
             'aiConfidence',
@@ -17,8 +25,8 @@ service cloud.firestore {
       }
 
       match /insights/{insightId} {
-        allow read: if request.auth != null && request.auth.uid == uid;
-        allow write: if false; // Written only by Cloud Functions
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if false; // Written only by Cloud Functions
       }
     }
   }

@@ -1,1 +1,57 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"mental-zen-project-02","appId":"1:632594625947:android:5f822deac1b679cdaa5d3e","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mental-zen-project-02","configurations":{"android":"1:632594625947:android:5f822deac1b679cdaa5d3e","web":"1:632594625947:web:603221fcdf9ca220aa5d3e"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "mental-zen-project-02",
+          "appId": "1:632594625947:android:5f822deac1b679cdaa5d3e",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "mental-zen-project-02",
+          "configurations": {
+            "android": "1:632594625947:android:5f822deac1b679cdaa5d3e",
+            "web": "1:632594625947:web:603221fcdf9ca220aa5d3e"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "eval"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "functions": {
+      "port": 5001
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true
+    }
+  }
+}
