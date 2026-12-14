@@ -28,7 +28,7 @@ Mental Zen is not medical care. If you are in crisis, call or text 988.
 - `functions` Cloud Functions and their tests
 - `functions/eval` the 60 entry tone test set
 
-More about the AI feature is in [AI_FEATURE.md](AI_FEATURE.md) and our AI use is in [AI_Usage_Log.md](AI_Usage_Log.md). The demo steps are in [DEMO.md](DEMO.md).
+More about the AI feature is in [AI_FEATURE.md](AI_FEATURE.md) and our AI use is in [AI_Usage_Log.md](AI_Usage_Log.md). The demo steps are in [DEMO.md](DEMO.md) and the slides are in [Mental_Zen_Slides.pptx](Mental_Zen_Slides.pptx).
 
 ## Setup
 
@@ -44,6 +44,26 @@ You need Flutter, Node 22, Java 21 and the Firebase CLI.
    flutter pub get
    flutter run
    ```
+
+## Try the app
+
+Install the APK from the [Releases page](https://github.com/thummastudent/mental_zen/releases). It was tested on an Android 17 emulator (Medium Phone). Open it and sign up with any made up email and a password of 6 or more characters.
+
+## How it works
+
+1. A screen calls a file in `lib/services`, which writes to Firestore.
+2. Firestore starts `checkTone` and `updateInsights`.
+3. The functions save their results in Firestore.
+4. The app is listening to Firestore, so the screen updates by itself.
+
+Data is saved in `users/{uid}`, `users/{uid}/entries` and `users/{uid}/insights`.
+
+## Security
+
+- The rules only let you read and write your own data, and the same for photos.
+- The app can't write the AI fields or create insights. Only the Cloud Functions can.
+- No API key is in the repo for the AI.
+- If two devices edit the same entry, the last save that reaches Firestore wins.
 
 ## Deploying
 
@@ -76,4 +96,6 @@ npm run eval
 - Reminders and weeks use New York time for everyone.
 - New photos need internet. Text entries work offline and sync later.
 - Insights need at least 3 entries in the week.
+- There is one reminder a day at the time you pick. Changing the time to later the same day can send another one.
+- The release build has code shrinking turned off, because the app would not open with it on.
 - Remote Config changes show up the next time the app is opened.
