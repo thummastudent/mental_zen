@@ -7,6 +7,7 @@ import '../../providers/theme_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/storage_service.dart';
+import '../../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -18,7 +19,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final FirestoreService _firestore = FirestoreService();
   final StorageService _storage = StorageService();
-  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 21, minute: 0);
 
   @override
   void initState() {
@@ -67,19 +68,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: currentCtrl,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Current Password',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Current Password'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: newCtrl,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'New Password (min 6 chars)',
-                border: OutlineInputBorder(),
-              ),
+              decoration:
+                  const InputDecoration(labelText: 'New Password (min 6 chars)'),
             ),
           ],
         ),
@@ -132,10 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             TextField(
               controller: passwordCtrl,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Current Password',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'Current Password'),
             ),
           ],
         ),
@@ -168,7 +161,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.message ?? 'Re-authentication failed. Please try again.'),
+            content:
+                Text(e.message ?? 'Re-authentication failed. Please try again.'),
           ),
         );
       }
@@ -183,49 +177,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
+        padding: const EdgeInsets.all(20),
         children: [
-          SwitchListTile(
-            title: const Text('Dark Mode'),
-            secondary: const Icon(Icons.dark_mode_outlined),
-            value: themeProvider.isDarkMode,
-            onChanged: themeProvider.toggleTheme,
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_outlined),
-            title: const Text('Daily Reminder Time'),
-            subtitle: Text(_reminderTime.format(context)),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
             onTap: _pickReminderTime,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              decoration: AppTheme.wireframeBox(context),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Reminder time'),
+                  Text(_reminderTime.format(context)),
+                ],
+              ),
+            ),
           ),
-          ListTile(
-            leading: const Icon(Icons.lock_reset),
-            title: const Text('Change Password'),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: AppTheme.wireframeBox(context),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Dark mode'),
+                Switch(
+                  value: themeProvider.isDarkMode,
+                  activeTrackColor: AppTheme.primaryBlue,
+                  onChanged: themeProvider.toggleTheme,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
             onTap: _showChangePasswordDialog,
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.support_agent),
-            title: const Text('988 Suicide & Crisis Lifeline'),
-            subtitle: const Text(
-              'Mental Zen is not clinical or medical care. If you are in crisis, call or text 988.',
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              decoration: AppTheme.wireframeBox(context),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Change password'),
+                  Icon(Icons.chevron_right, size: 20),
+                ],
+              ),
             ),
+          ),
+          const SizedBox(height: 12),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
             onTap: () => launchUrl(Uri.parse('tel:988')),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('Sign Out'),
-            onTap: () => authProvider.signOut(),
-          ),
-          ListTile(
-            leading: Icon(
-              Icons.delete_forever,
-              color: Theme.of(context).colorScheme.error,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: AppTheme.wireframeBox(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Crisis line: 988'),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Mental Zen is not clinical or medical care. If you are in crisis, call or text 988.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-            title: Text(
-              'Delete Account',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          const SizedBox(height: 20),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 160,
+              child: FilledButton(
+                onPressed: () => authProvider.signOut(),
+                child: const Text('Logout'),
+              ),
             ),
-            onTap: _deleteAccount,
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 160,
+              child: FilledButton(
+                onPressed: _deleteAccount,
+                child: const Text('Delete account'),
+              ),
+            ),
           ),
         ],
       ),

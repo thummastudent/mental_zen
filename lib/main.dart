@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'models/journal_entry.dart';
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
@@ -14,8 +15,9 @@ import 'widgets/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // TODO (Setup): Run `flutterfire configure` and pass DefaultFirebaseOptions.currentPlatform
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   FirebaseFirestore.instance.settings = const Settings(
     persistenceEnabled: true,

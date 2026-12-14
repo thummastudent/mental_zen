@@ -15,7 +15,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Sign In'));
+    await tester.tap(find.text('Log In'));
     await tester.pump();
 
     expect(find.text('Enter a valid email'), findsOneWidget);
@@ -28,7 +28,7 @@ void main() {
       const MaterialApp(home: NewEntryScreen()),
     );
 
-    await tester.tap(find.text('Save Entry'));
+    await tester.tap(find.text('Save'));
     await tester.pump();
 
     expect(find.text('Entry cannot be empty.'), findsOneWidget);

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../models/journal_entry.dart';
 import '../../services/firestore_service.dart';
 import '../../services/storage_service.dart';
+import '../../theme/app_theme.dart';
 
 class NewEntryScreen extends StatefulWidget {
   final int initialMood;
@@ -134,9 +135,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
               controller: _textController,
               maxLines: 6,
               decoration: const InputDecoration(
-                labelText: 'What is on your mind?',
+                hintText: 'Write about your day...',
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
@@ -145,71 +145,113 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 20),
-            Text('Mood: $_mood / 5', style: Theme.of(context).textTheme.titleMedium),
-            Slider(
-              value: _mood.toDouble(),
-              min: 1,
-              max: 5,
-              divisions: 4,
-              label: '$_mood',
-              onChanged: (val) => setState(() => _mood = val.round()),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: AppTheme.wireframeBox(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Mood slider 1 to 5 ($_mood)',
+                      style: Theme.of(context).textTheme.bodyMedium),
+                  Slider(
+                    value: _mood.toDouble(),
+                    min: 1,
+                    max: 5,
+                    divisions: 4,
+                    activeColor: AppTheme.primaryBlue,
+                    label: '$_mood',
+                    onChanged: (val) => setState(() => _mood = val.round()),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
-            Text('Tags', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: _availableTags.map((tag) {
-                final selected = _selectedTags.contains(tag);
-                return FilterChip(
-                  label: Text(tag),
-                  selected: selected,
-                  onSelected: (val) {
-                    setState(() {
-                      if (val) {
-                        _selectedTags.add(tag);
-                      } else {
-                        _selectedTags.remove(tag);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: AppTheme.wireframeBox(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Tags:', style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: _availableTags.map((tag) {
+                      final selected = _selectedTags.contains(tag);
+                      return FilterChip(
+                        label: Text(tag),
+                        selected: selected,
+                        selectedColor: AppTheme.primaryBlue.withValues(alpha: 0.2),
+                        onSelected: (val) {
+                          setState(() {
+                            if (val) {
+                              _selectedTags.add(tag);
+                            } else {
+                              _selectedTags.remove(tag);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            OutlinedButton.icon(
-              onPressed: _isSaving ? null : _pickPhoto,
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(_pickedImage != null || _existingPhotoUrl != null
-                  ? 'Change Photo'
-                  : 'Add Optional Photo'),
+            const SizedBox(height: 12),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: _isSaving ? null : _pickPhoto,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: AppTheme.wireframeBox(context),
+                child: Text(
+                  _pickedImage != null || _existingPhotoUrl != null
+                      ? 'Change photo'
+                      : '+ Add photo',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
             ),
             if (_pickedImage != null) ...[
               const SizedBox(height: 12),
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 child: Image.file(_pickedImage!, height: 180, fit: BoxFit.cover),
               ),
             ] else if (_existingPhotoUrl != null) ...[
               const SizedBox(height: 12),
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(_existingPhotoUrl!, height: 180, fit: BoxFit.cover),
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(_existingPhotoUrl!,
+                    height: 180, fit: BoxFit.cover),
               ),
             ],
             if (_isSaving && _uploadProgress > 0 && _uploadProgress < 1) ...[
               const SizedBox(height: 12),
-              LinearProgressIndicator(value: _uploadProgress),
+              LinearProgressIndicator(
+                value: _uploadProgress,
+                color: AppTheme.primaryBlue,
+              ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _isSaving ? null : _saveEntry,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
+            const SizedBox(height: 18),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton(
+                onPressed: _isSaving ? null : _saveEntry,
                 child: _isSaving
-                    ? const CircularProgressIndicator(strokeWidth: 2)
-                    : Text(isEditing ? 'Update Entry' : 'Save Entry'),
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(isEditing ? 'Update' : 'Save'),
               ),
             ),
           ],

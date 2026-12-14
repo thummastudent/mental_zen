@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/weekly_insight.dart';
 import '../../services/firestore_service.dart';
+import '../../theme/app_theme.dart';
 
 class InsightsScreen extends StatelessWidget {
   const InsightsScreen({super.key});
@@ -11,7 +12,7 @@ class InsightsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('Weekly Insights')),
+      appBar: AppBar(title: const Text('Insights')),
       body: StreamBuilder<List<WeeklyInsight>>(
         stream: FirestoreService().streamInsights(uid),
         builder: (context, snapshot) {
@@ -30,34 +31,47 @@ class InsightsScreen extends StatelessWidget {
               ),
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: insights.length,
-            itemBuilder: (context, index) {
-              final insight = insights[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Week of ${DateFormat.MMMd().format(insight.weekStart)}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                          'Average Mood: ${insight.avgMood.toStringAsFixed(1)} / 5'),
-                      if (insight.topTags.isNotEmpty)
-                        Text('Top Tags: ${insight.topTags.join(', ')}'),
-                      const SizedBox(height: 8),
-                      Text(insight.summary),
-                    ],
-                  ),
+
+          final latest = insights.first;
+          return ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(
+                'Week of ${DateFormat.MMMd().format(latest.weekStart)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.wireframeBox(context),
+                child: Text(
+                  'Avg mood this week: ${latest.avgMood.toStringAsFixed(1)}',
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
-              );
-            },
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.wireframeBox(context),
+                child: Text(
+                  'Top tags: ${latest.topTags.isEmpty ? 'None yet' : latest.topTags.join(', ')}',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 80),
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.wireframeBox(context),
+                child: Text(
+                  latest.summary,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
           );
         },
       ),

@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../models/journal_entry.dart';
 import '../../services/firestore_service.dart';
+import '../../theme/app_theme.dart';
+import '../entries/entry_detail_screen.dart';
 import '../entries/new_entry_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,14 +16,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final FirestoreService _firestore = FirestoreService();
   int _selectedMood = 3;
-
-  static const Map<int, String> _moodEmojis = {
-    1: '😞',
-    2: '😕',
-    3: '😐',
-    4: '🙂',
-    5: '😄',
-  };
 
   int _calculateStreak(List<JournalEntry> entries) {
     if (entries.isEmpty) return 0;
@@ -54,114 +48,128 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('Mental Zen')),
+      appBar: AppBar(title: const Text('Home')),
       body: StreamBuilder<List<JournalEntry>>(
         stream: _firestore.streamEntries(uid),
         builder: (context, snapshot) {
           final entries = snapshot.data ?? [];
           final streak = _calculateStreak(entries);
+          final lastEntry = entries.isNotEmpty ? entries.first : null;
 
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.local_fire_department,
-                        size: 40,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '$streak Day Streak',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
+              Text(
+                'How are you today?',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: AppTheme.wireframeBox(context),
+                child: Row(
+                  children: [
+                    Text(
+                      'Mood',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: List.generate(5, (index) {
+                          final mood = index + 1;
+                          final selected = _selectedMood == mood;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () => setState(() => _selectedMood = mood),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? AppTheme.primaryBlue
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '$mood',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: selected ? Colors.white : null,
                                 ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Streak: $streak ${streak == 1 ? 'day' : 'days'}',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 14),
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: lastEntry == null
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => EntryDetailScreen(entry: lastEntry),
                           ),
-                          Text(
-                            entries.isEmpty
-                                ? 'Write your first entry to start a streak'
-                                : '${entries.length} total entries logged',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
+                        ),
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(minHeight: 110),
+                  padding: const EdgeInsets.all(14),
+                  decoration: AppTheme.wireframeBox(context),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Last entry preview',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: Colors.grey.shade600,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        lastEntry?.text ?? 'No entries yet. Tap + New Entry to begin.',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 20),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "How's your mood today?",
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            NewEntryScreen(initialMood: _selectedMood),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: List.generate(5, (index) {
-                          final mood = index + 1;
-                          final isSelected = _selectedMood == mood;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => setState(() => _selectedMood = mood),
-                            child: Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Theme.of(context).colorScheme.primaryContainer
-                                    : null,
-                                borderRadius: BorderRadius.circular(12),
-                                border: isSelected
-                                    ? Border.all(
-                                        color: Theme.of(context).colorScheme.primary,
-                                        width: 2,
-                                      )
-                                    : null,
-                              ),
-                              child: Column(
-                                children: [
-                                  Text(_moodEmojis[mood]!,
-                                      style: const TextStyle(fontSize: 28)),
-                                  const SizedBox(height: 4),
-                                  Text('$mood'),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => NewEntryScreen(initialMood: _selectedMood),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.edit_note),
-                label: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Text('Write Journal Entry'),
+                    );
+                  },
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('New Entry'),
                 ),
               ),
             ],
