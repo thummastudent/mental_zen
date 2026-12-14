@@ -221,7 +221,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Change password'),
-                  Icon(Icons.chevron_right, size: 20),
+                  Text('Update'),
                 ],
               ),
             ),

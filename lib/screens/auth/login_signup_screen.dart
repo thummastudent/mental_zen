@@ -138,12 +138,10 @@ class _LoginSignupScreenState extends State<LoginSignupScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined),
+                    suffixIcon: TextButton(
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
+                      child: Text(_obscurePassword ? 'Show' : 'Hide'),
                     ),
                   ),
                   validator: (v) => (v == null || v.length < 6)

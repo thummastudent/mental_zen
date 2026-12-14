@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:mental_zen/models/journal_entry.dart';
 import 'package:mental_zen/providers/auth_provider.dart';
 import 'package:mental_zen/screens/auth/login_signup_screen.dart';
 import 'package:mental_zen/screens/entries/new_entry_screen.dart';
@@ -32,5 +33,28 @@ void main() {
     await tester.pump();
 
     expect(find.text('Entry cannot be empty.'), findsOneWidget);
+  });
+
+  test('JournalEntry.toClientMap excludes server-written AI fields', () {
+    final entry = JournalEntry(
+      id: 'e1',
+      text: 'Had a good gym session',
+      mood: 4,
+      tags: ['gym'],
+      createdAt: DateTime(2026, 12, 13),
+      aiTone: 'positive',
+      aiScore: 0.9,
+      aiConfidence: 'high',
+      baselineTone: 'positive',
+    );
+
+    final map = entry.toClientMap();
+    expect(map['text'], 'Had a good gym session');
+    expect(map['mood'], 4);
+    expect(map['tags'], ['gym']);
+    expect(map.containsKey('aiTone'), isFalse);
+    expect(map.containsKey('aiScore'), isFalse);
+    expect(map.containsKey('aiConfidence'), isFalse);
+    expect(map.containsKey('baselineTone'), isFalse);
   });
 }

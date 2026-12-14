@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -39,7 +39,7 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
 
   late int _mood;
   late Set<String> _selectedTags;
-  File? _pickedImage;
+  Uint8List? _pickedImageBytes;
   String? _existingPhotoUrl;
   double _uploadProgress = 0;
   bool _isSaving = false;
@@ -66,7 +66,10 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
       imageQuality: 80,
     );
     if (file != null) {
-      setState(() => _pickedImage = File(file.path));
+      final bytes = await file.readAsBytes();
+      if (mounted) {
+        setState(() => _pickedImageBytes = bytes);
+      }
     }
   }
 
@@ -82,10 +85,10 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
 
     try {
       String? photoUrl = _existingPhotoUrl;
-      if (_pickedImage != null) {
+      if (_pickedImageBytes != null) {
         photoUrl = await _storage.uploadEntryPhoto(
           uid: uid,
-          file: _pickedImage!,
+          bytes: _pickedImageBytes!,
           onProgress: (p) => setState(() => _uploadProgress = p),
         );
       }
@@ -183,7 +186,8 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                       return FilterChip(
                         label: Text(tag),
                         selected: selected,
-                        selectedColor: AppTheme.primaryBlue.withValues(alpha: 0.2),
+                        selectedColor:
+                            AppTheme.primaryBlue.withValues(alpha: 0.2),
                         onSelected: (val) {
                           setState(() {
                             if (val) {
@@ -209,18 +213,19 @@ class _NewEntryScreenState extends State<NewEntryScreen> {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 decoration: AppTheme.wireframeBox(context),
                 child: Text(
-                  _pickedImage != null || _existingPhotoUrl != null
+                  _pickedImageBytes != null || _existingPhotoUrl != null
                       ? 'Change photo'
                       : '+ Add photo',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
             ),
-            if (_pickedImage != null) ...[
+            if (_pickedImageBytes != null) ...[
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.file(_pickedImage!, height: 180, fit: BoxFit.cover),
+                child: Image.memory(_pickedImageBytes!,
+                    height: 180, fit: BoxFit.cover),
               ),
             ] else if (_existingPhotoUrl != null) ...[
               const SizedBox(height: 12),
