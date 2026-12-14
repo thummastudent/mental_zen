@@ -20,6 +20,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final StorageService _storage = StorageService();
   TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
 
+  @override
+  void initState() {
+    super.initState();
+    _loadReminderTime();
+  }
+
+  Future<void> _loadReminderTime() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final saved = await _firestore.getReminderTime(uid);
+    if (saved == null || !saved.contains(':')) return;
+    final parts = saved.split(':');
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour != null && minute != null && mounted) {
+      setState(() => _reminderTime = TimeOfDay(hour: hour, minute: minute));
+    }
+  }
+
   Future<void> _pickReminderTime() async {
     final picked =
         await showTimePicker(context: context, initialTime: _reminderTime);
@@ -33,13 +52,92 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _showChangePasswordDialog() async {
+    final currentCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
+    final auth = context.read<app_auth.AuthProvider>();
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Change Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: currentCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Current Password',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: newCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'New Password (min 6 chars)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final ok = await auth.changePassword(
+                currentPassword: currentCtrl.text,
+                newPassword: newCtrl.text,
+              );
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ok
+                          ? 'Password updated.'
+                          : (auth.errorMessage ?? 'Could not update password.'),
+                    ),
+                  ),
+                );
+              }
+            },
+            child: const Text('Update'),
+          ),
+        ],
+      ),
+    );
+    currentCtrl.dispose();
+    newCtrl.dispose();
+  }
+
   Future<void> _deleteAccount() async {
+    final passwordCtrl = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Account?'),
-        content: const Text(
-          'This will permanently delete your account, all journal entries, and uploaded photos.',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'This will permanently delete your account, all journal entries, and uploaded photos. Enter your password to confirm.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: passwordCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Current Password',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -53,19 +151,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+    final password = passwordCtrl.text;
+    passwordCtrl.dispose();
+
     if (confirmed != true || !mounted) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
 
     try {
+      final authService = AuthService();
+      await authService.reauthenticate(password);
       await _storage.deleteAllUserPhotos(uid);
       await _firestore.deleteAllUserData(uid);
-      await AuthService().deleteAuthUser();
+      await authService.deleteAuthUser();
     } on FirebaseAuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.message ?? 'Please re-login and try again.'),
+            content: Text(e.message ?? 'Re-authentication failed. Please try again.'),
           ),
         );
       }
@@ -92,6 +195,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Daily Reminder Time'),
             subtitle: Text(_reminderTime.format(context)),
             onTap: _pickReminderTime,
+          ),
+          ListTile(
+            leading: const Icon(Icons.lock_reset),
+            title: const Text('Change Password'),
+            onTap: _showChangePasswordDialog,
           ),
           const Divider(),
           ListTile(

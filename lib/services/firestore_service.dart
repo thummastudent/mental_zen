@@ -3,7 +3,7 @@ import '../models/journal_entry.dart';
 import '../models/weekly_insight.dart';
 
 class FirestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _db.collection('users').doc(uid);
@@ -19,6 +19,12 @@ class FirestoreService {
       'createdAt': FieldValue.serverTimestamp(),
       'reminderTime': '20:00',
     });
+  }
+
+  Future<String?> getReminderTime(String uid) async {
+    if (uid.isEmpty) return null;
+    final doc = await _userDoc(uid).get();
+    return doc.data()?['reminderTime'] as String?;
   }
 
   Future<void> updateReminderTime({

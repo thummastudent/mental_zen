@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../models/journal_entry.dart';
 import '../../services/firestore_service.dart';
@@ -53,6 +54,8 @@ class _TrendsScreenState extends State<TrendsScreen> {
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final now = DateTime.now();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Trends')),
       body: StreamBuilder<List<JournalEntry>>(
@@ -102,6 +105,37 @@ class _TrendsScreenState extends State<TrendsScreen> {
                                   maxY: 5,
                                   minX: 0,
                                   maxX: 6,
+                                  titlesData: FlTitlesData(
+                                    topTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    rightTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    leftTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        interval: 1,
+                                        reservedSize: 28,
+                                        getTitlesWidget: (val, _) =>
+                                            Text('${val.toInt()}'),
+                                      ),
+                                    ),
+                                    bottomTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        interval: 1,
+                                        getTitlesWidget: (val, _) {
+                                          final day = now.subtract(
+                                              Duration(days: 6 - val.toInt()));
+                                          return Text(
+                                            DateFormat.E().format(day),
+                                            style: const TextStyle(fontSize: 11),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
                                   lineBarsData: [
                                     LineChartBarData(
                                       spots: spots,

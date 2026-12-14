@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
@@ -33,10 +33,7 @@ class AuthService {
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
+  Future<void> reauthenticate(String currentPassword) async {
     final user = _auth.currentUser;
     if (user == null || user.email == null) {
       throw FirebaseAuthException(
@@ -49,7 +46,14 @@ class AuthService {
       password: currentPassword,
     );
     await user.reauthenticateWithCredential(cred);
-    await user.updatePassword(newPassword);
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await reauthenticate(currentPassword);
+    await _auth.currentUser?.updatePassword(newPassword);
   }
 
   Future<void> signOut() async {
