@@ -18,7 +18,7 @@ class FirestoreService {
       'email': email,
       'createdAt': FieldValue.serverTimestamp(),
       'reminderTime': '20:00',
-    });
+    }, SetOptions(merge: true));
   }
 
   Future<String?> getReminderTime(String uid) async {
