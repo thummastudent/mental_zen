@@ -52,8 +52,16 @@ The metric is accuracy, meaning how many labels were right out of 60.
 | | Positive | Neutral | Negative | Total |
 |---|---|---|---|---|
 | Baseline | 7/20 | 19/20 | 7/20 | 33/60 (55.0%) |
-| AI | not run yet | not run yet | not run yet | not run yet |
-| What the app shows | not run yet | not run yet | not run yet | not run yet |
+| AI | 17/20 | 13/20 | 15/20 | 45/60 (75.0%) |
+| What the app shows | 17/20 | 14/20 | 15/20 | 46/60 (76.7%) |
+
+The AI was run once on Dec 13, 2026. It was "not sure" on 6 of the 60 entries. The AI beat the baseline overall, but the baseline was better on neutral entries.
+
+## Failure cases for the AI
+
+- **Sarcasm:** "great, another exam tomorrow" got 0.90 in the live app, so it is wrong and still says high confidence. High confidence only means the score is far from a cutoff. It does not mean the AI is right.
+- **Plain entries:** "updated my laptop and organized my files" is neutral but the AI said positive.
+- **Missed feelings:** "i'm overwhelmed with everything due this week" is negative but the AI said positive. The baseline got this one right.
 
 ## Failure cases for the baseline
 
@@ -66,11 +74,11 @@ The metric is accuracy, meaning how many labels were right out of 60.
 
 | Case | How it is checked |
 |---|---|
-| Normal | baseline positive in `tone.test.js`, AI side needs the `--ai` run |
-| Neutral | baseline neutral in `tone.test.js`, AI side needs the `--ai` run |
+| Normal | baseline positive in `tone.test.js`, AI positive in the `--ai` run and the live app |
+| Neutral | baseline neutral in `tone.test.js`, AI neutral in the `--ai` run and the live app |
 | Invalid (empty entry) | `widget_test.dart` |
 | Failure (API off) | `triggers.test.js` and `tone_test.dart` |
-| Sarcasm counterexample | baseline gets it wrong in `tone.test.js`, AI side needs the `--ai` run |
+| Sarcasm counterexample | both get it wrong, in `tone.test.js` and the `--ai` run |
 
 ## Limits
 
@@ -83,3 +91,28 @@ The metric is accuracy, meaning how many labels were right out of 60.
 ## Privacy
 
 Entry text is sent from the Cloud Function to Google's API. It is never put in Analytics or in the function logs. Firestore rules stop the app from writing the AI fields.
+
+# Reflection prompt (MEN-U2)
+
+The Insights screen also shows a short question to think about. It is made by simple rules in `functions/insights.js`, not by a language model.
+
+**Input:** moods and tags from this week's entries. It never uses the entry text.
+
+**Output:** one question.
+
+| Case | What it shows |
+|---|---|
+| A tag has a better mood by 0.5 or more | "Your mood was usually better with gym. What about it helped?" |
+| A tag has a lower mood by 0.5 or more | "Your mood was usually lower with school. What would make it a little easier?" |
+| No clear pattern | the fixed question |
+| Less than 3 entries | no pattern at all, only "Not enough data yet" and the fixed question |
+
+**Baseline:** the fixed question "What is one thing from this week you want to remember?"
+
+**Check:** there are 3 fixed test cases in `insights.test.js`. The prompt named the real pattern in both cases that had one, and used the fixed question in the case that did not. The fixed question never names a pattern. This only shows it is more specific. We did not ask real users if it is more useful.
+
+**Privacy:** a test puts the word "secret" in the entry text and checks that it never shows up in the insight.
+
+**Not a diagnosis:** the screen says these are simple patterns and not a diagnosis or medical advice.
+
+**Failure case:** it only compares averages. With few entries one really bad day can make a tag look bad, and it does not show that the tag caused the mood.
