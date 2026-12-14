@@ -1,11 +1,15 @@
 const { onDocumentWritten } = require('firebase-functions/v2/firestore');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { setGlobalOptions, logger } = require('firebase-functions/v2');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, Timestamp } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
+const { getRemoteConfig } = require('firebase-admin/remote-config');
 
 const { getBaselineTone, getToneFromScore, getConfidence } = require('./tone');
 const { getScore } = require('./language');
 const { getWeekStart, getWeekId, makeInsight } = require('./insights');
+const { getTimeText } = require('./reminder');
 
 initializeApp();
 setGlobalOptions({ maxInstances: 5 });
@@ -97,4 +101,37 @@ exports.updateInsights = onDocumentWritten('users/{uid}/entries/{entryId}', asyn
 
   insight.weekStart = Timestamp.fromDate(weekStart);
   await ref.set(insight);
+});
+
+exports.sendReminders = onSchedule('every 1 minutes', async () => {
+  const time = getTimeText(new Date());
+  const snap = await db.collection('users').where('reminderTime', '==', time).get();
+  if (snap.empty) {
+    return;
+  }
+
+  let message = 'Take a minute to write in your journal today.';
+  try {
+    const template = await getRemoteConfig().getTemplate();
+    const param = template.parameters.reminder_text;
+    if (param && param.defaultValue && param.defaultValue.value) {
+      message = param.defaultValue.value;
+    }
+  } catch (e) {
+    logger.warn('could not load reminder text', { code: e.code || 'unknown' });
+  }
+
+  for (const doc of snap.docs) {
+    const token = doc.data().fcmToken;
+    if (token) {
+      try {
+        await getMessaging().send({
+          token: token,
+          notification: { title: 'Mental Zen', body: message },
+        });
+      } catch (e) {
+        logger.warn('reminder not sent', { code: e.code || 'unknown' });
+      }
+    }
+  }
 });

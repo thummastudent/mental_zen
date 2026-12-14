@@ -34,6 +34,10 @@ class FirestoreService {
     await _userDoc(uid).update({'reminderTime': reminderTime});
   }
 
+  Future<void> saveToken(String uid, String token) async {
+    await _userDoc(uid).set({'fcmToken': token}, SetOptions(merge: true));
+  }
+
   Stream<List<JournalEntry>> streamEntries(String uid) {
     if (uid.isEmpty) return const Stream.empty();
     return _userDoc(uid)

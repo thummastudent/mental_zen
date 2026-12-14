@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/messaging_service.dart';
 import '../theme/app_theme.dart';
 import 'home/home_screen.dart';
 import 'history/history_screen.dart';
@@ -14,6 +15,12 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    MessagingService().setUp();
+  }
 
   static const List<String> _labels = [
     'Home',
