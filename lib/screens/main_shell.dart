@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import '../services/messaging_service.dart';
 import '../theme/app_theme.dart';
@@ -63,7 +64,11 @@ class _MainShellState extends State<MainShell> {
                 final selected = _currentIndex == index;
                 return Expanded(
                   child: InkWell(
-                    onTap: () => setState(() => _currentIndex = index),
+                    onTap: () {
+                      setState(() => _currentIndex = index);
+                      FirebaseAnalytics.instance
+                          .logScreenView(screenName: _labels[index]);
+                    },
                     child: Center(
                       child: Text(
                         _labels[index],
