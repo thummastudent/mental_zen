@@ -19,8 +19,8 @@ Use a made up account and made up entries only. The video should be 20 to 25 min
 | 5 | Deepak | open Trends | calendar and chart match the moods |
 | 6 | Saurav | save "had a great day at the gym and hung out with friends" | Entry Detail shows the tone |
 | 7 | Saurav | edit it to "had a terrible day" | the tone changes |
-| 8 | Saurav | save "great, another exam tomorrow" | compare the AI with the baseline, which gets it wrong |
-| 9 | Saurav | open Insights with 2 entries, then add a third | "Not enough data yet", then the summary |
+| 8 | Saurav | save "great, another exam tomorrow" | both the AI and the baseline say positive, which is wrong |
+| 9 | Saurav | open Insights with 2 entries, then add a third | "Not enough data yet", then the summary and a question to think about |
 | 10 | Saurav | turn off `tone_check_on` in Remote Config, wait a minute and reopen the app | the tone box is gone |
 | 11 | Saurav | set the reminder 2 minutes ahead (New York time) | the notification shows up |
 | 12 | Both | write an entry in airplane mode, then reconnect | it shows right away and syncs after |
