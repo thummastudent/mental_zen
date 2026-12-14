@@ -31,4 +31,34 @@ Claude wrote the first version of everything in this table from our proposal. I 
 
 ## Deepak: UI screens, Firestore data layer, login, charts
 
-TODO Deepak
+I used Gemini primarily to plan the architecture of the core screen layout and Firestore database. 
+
+Prompt Used:
+
+@Gemini Notebook. I'm working on finishing the 2nd project for my Mobile App Development class on a Mental Zen app.
+
+My side of the project is to do the following:
+
+Authentication & Session Flow: 
+- Email/password sign-up and sign-in, forgot password / password change support, 
+- clean sign-out routing via auth state, and error messages on bad credentials (such as wrong password).
+
+Core Screens & Navigation:
+  - Login / Sign Up screen
+  - Bottom navigation across Home, History, Trends, and Settings, with New Entry, Entry Detail, and Insights opening on top with a back button
+  - Home: Today's mood picker (1–5 scale), journal streak, and button to write an entry
+  - New Entry: Text box (block empty entries), mood picker/slider, tag chips (e.g., sleep, school, gym), optional photo picker/upload progress, and Save
+  - Entry Detail: Full entry, user-selected mood, tone check label/confidence/score from the backend, and Edit / Delete actions
+  - History: Search and filter by mood or tag, showing "No entries yet" when empty
+  - Trends: Mood calendar and weekly chart (fl_chart) matching saved moods after relaunch (empty calendar when no entries exist), plus a button to open Insights
+  - Settings: Reminder time, dark mode toggle, delete account (deleting user entries and photos), logout, and the 988 crisis line / non-clinical disclosure
+
+ Firestore & Storage Layer:
+  - Schema under users/{uid} (name, email, createdAt, reminderTime), users/{uid}/entries (text, mood, tags, photoUrl, createdAt, plus AI fields written by Cloud Functions), and users/{uid}/insights (weekStart, avgMood, topTags, summary)
+  - Firestore offline persistence enabled so airplane-mode entries appear immediately and sync on reconnect
+  - Firestore & Storage security rules restricting access to users/{uid} and keeping AI fields server-written
+  - Cloud Storage photo upload/display tied to entries
+
+Can you generate a Google Doc that is organized by logical commits and a general file structure for this project?
+
+Beyond this, the Gemini extension in VSCode was used lightly for small debugging fixes.  
