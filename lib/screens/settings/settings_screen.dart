@@ -166,6 +166,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not delete everything. Please try again.'),
+          ),
+        );
+      }
     }
   }
 
