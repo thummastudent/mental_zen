@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test test/tone.test.js test/insights.test.js test/reminder.test.js",
-    "test:emulator": "firebase emulators:exec --project demo-mental-zen --only firestore,functions \"node test/rules.test.js && node test/triggers.test.js\"",
+    "test:emulator": "firebase emulators:exec --project demo-mental-zen --only firestore,functions,storage \"node test/rules.test.js && node test/storage.test.js && node test/triggers.test.js\"",
     "eval": "node eval/run_eval.js"
   },
   "dependencies": {
