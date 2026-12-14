@@ -75,3 +75,27 @@ test('insight shows up at 3 entries and goes away under 3', async () => {
     return !snap.exists;
   });
 });
+
+test('deleting all the data at once does not bring the insight back', async () => {
+  const now = Timestamp.now();
+  const entries = user.collection('entries');
+  const ref = user.collection('insights').doc(getWeekId(now.toDate()));
+
+  await entries.doc('d1').set({ text: 'one', mood: 3, tags: [], createdAt: now });
+  await entries.doc('d2').set({ text: 'two', mood: 3, tags: [], createdAt: now });
+  await entries.doc('d3').set({ text: 'three', mood: 3, tags: [], createdAt: now });
+  await waitFor(async () => (await ref.get()).exists);
+
+  const all = await entries.get();
+  const batch = getFirestore(app).batch();
+  for (const doc of all.docs) {
+    batch.delete(doc.ref);
+  }
+  batch.delete(ref);
+  batch.delete(user);
+  await batch.commit();
+
+  await new Promise((done) => setTimeout(done, 5000));
+  assert.equal((await ref.get()).exists, false);
+  assert.equal((await entries.get()).size, 0);
+});
