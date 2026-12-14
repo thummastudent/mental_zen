@@ -6,6 +6,7 @@ class WeeklyInsight {
   final double avgMood;
   final List<String> topTags;
   final String summary;
+  final String? prompt;
 
   const WeeklyInsight({
     required this.id,
@@ -13,6 +14,7 @@ class WeeklyInsight {
     required this.avgMood,
     required this.topTags,
     required this.summary,
+    this.prompt,
   });
 
   factory WeeklyInsight.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -23,6 +25,7 @@ class WeeklyInsight {
       avgMood: (data['avgMood'] as num?)?.toDouble() ?? 0.0,
       topTags: List<String>.from(data['topTags'] ?? const []),
       summary: data['summary'] as String? ?? '',
+      prompt: data['prompt'] as String?,
     );
   }
 }

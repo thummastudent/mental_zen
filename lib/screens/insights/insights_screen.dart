@@ -8,6 +8,9 @@ import '../../theme/app_theme.dart';
 class InsightsScreen extends StatelessWidget {
   const InsightsScreen({super.key});
 
+  static const String fixedPrompt =
+      'What is one thing from this week you want to remember?';
+
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
@@ -25,7 +28,7 @@ class InsightsScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Not enough data yet. Keep journaling to unlock weekly insights.',
+                  'Not enough data yet. Keep journaling to unlock weekly insights.\n\n$fixedPrompt',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -70,6 +73,21 @@ class InsightsScreen extends StatelessWidget {
                   latest.summary,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: AppTheme.wireframeBox(context),
+                child: Text(
+                  'Think about it: ${latest.prompt ?? fixedPrompt}',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'These are simple patterns from your moods and tags. They are not a diagnosis or medical advice.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           );
