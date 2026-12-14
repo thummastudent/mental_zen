@@ -31,7 +31,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
             child: TextField(
               decoration: const InputDecoration(
                 hintText: 'Search entries',
-                prefixIcon: Icon(Icons.search),
               ),
               onChanged: (v) => setState(() => _searchQuery = v.toLowerCase()),
             ),
@@ -45,6 +44,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Row(
                 children: [
                   Text('Filter: ', style: Theme.of(context).textTheme.bodySmall),
+                  if (_selectedMood != null || _selectedTag != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: ActionChip(
+                        label: const Text('Clear'),
+                        onPressed: () => setState(() {
+                          _selectedMood = null;
+                          _selectedTag = null;
+                        }),
+                      ),
+                    ),
                   for (int m = 1; m <= 5; m++)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),

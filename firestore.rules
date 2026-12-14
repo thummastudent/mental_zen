@@ -18,7 +18,8 @@ service cloud.firestore {
 
       match /insights/{insightId} {
         allow read: if request.auth != null && request.auth.uid == uid;
-        allow write: if false; // Written only by Cloud Functions
+        // server-written only
+        allow write: if false;
       }
     }
   }

@@ -33,10 +33,22 @@ class AuthProvider extends ChangeNotifier {
         return 'Password is too weak. Use at least 6 characters.';
       case 'invalid-email':
         return 'Please enter a valid email address.';
+      case 'operation-not-allowed':
+        return 'Email/Password sign-in is not enabled in Firebase Console.';
+      case 'configuration-not-found':
+        return 'Firebase Authentication is not configured in Firebase Console.';
+      case 'network-request-failed':
+        return 'Network error. Please check your internet connection.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.';
       case 'requires-recent-login':
         return 'Please sign out and sign back in to complete this action.';
       default:
-        return e.message ?? 'Authentication failed. Please try again.';
+        final msg = e.message?.trim();
+        if (msg == null || msg.isEmpty || msg == 'Error') {
+          return 'Authentication failed (${e.code}). Check Firebase Console Auth settings.';
+        }
+        return '$msg (${e.code})';
     }
   }
 
@@ -55,11 +67,16 @@ class AuthProvider extends ChangeNotifier {
         displayName: name,
       );
       if (cred.user != null) {
-        await _firestoreService.createUserProfile(
-          uid: cred.user!.uid,
-          name: name.trim(),
-          email: email.trim(),
-        );
+        try {
+          await _firestoreService.createUserProfile(
+            uid: cred.user!.uid,
+            name: name.trim(),
+            email: email.trim(),
+          );
+        } catch (e) {
+          // keep auth session active even if profile write is queued offline or blocked
+          debugPrint('profile write skipped: $e');
+        }
       }
       return true;
     } on FirebaseAuthException catch (e) {

@@ -146,7 +146,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        lastEntry?.text ?? 'No entries yet. Tap + New Entry to begin.',
+                        lastEntry?.text ??
+                            'No entries yet. Tap + New Entry to begin.',
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -158,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
               Align(
                 alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
+                child: FilledButton(
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -168,8 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('New Entry'),
+                  child: const Text('+ New Entry'),
                 ),
               ),
             ],

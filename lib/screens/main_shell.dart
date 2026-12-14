@@ -15,6 +15,13 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
+  static const List<String> _labels = [
+    'Home',
+    'History',
+    'Trends',
+    'Settings',
+  ];
+
   final List<Widget> _tabs = const [
     HomeScreen(),
     HistoryScreen(),
@@ -32,6 +39,7 @@ class _MainShellState extends State<MainShell> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1A202C) : Colors.white,
           border: Border(
             top: BorderSide(
               color: isDark ? AppTheme.borderDark : AppTheme.borderLight,
@@ -39,37 +47,36 @@ class _MainShellState extends State<MainShell> {
             ),
           ),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: isDark ? const Color(0xFF1A202C) : Colors.white,
-          selectedItemColor: AppTheme.primaryBlue,
-          unselectedItemColor:
-              isDark ? Colors.grey.shade400 : const Color(0xFF475569),
-          elevation: 0,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home',
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 52,
+            child: Row(
+              children: List.generate(_labels.length, (index) {
+                final selected = _currentIndex == index;
+                return Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => _currentIndex = index),
+                    child: Center(
+                      child: Text(
+                        _labels[index],
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: selected
+                              ? AppTheme.primaryBlue
+                              : (isDark
+                                  ? Colors.grey.shade400
+                                  : const Color(0xFF475569)),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.history_outlined),
-              activeIcon: Icon(Icons.history),
-              label: 'History',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.show_chart_outlined),
-              activeIcon: Icon(Icons.show_chart),
-              label: 'Trends',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
+          ),
         ),
       ),
     );

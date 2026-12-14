@@ -43,6 +43,15 @@ class FirestoreService {
         .map((snap) => snap.docs.map(JournalEntry.fromDoc).toList());
   }
 
+  Stream<JournalEntry?> streamEntry(String uid, String entryId) {
+    if (uid.isEmpty || entryId.isEmpty) return const Stream.empty();
+    return _userDoc(uid)
+        .collection('entries')
+        .doc(entryId)
+        .snapshots()
+        .map((doc) => doc.exists ? JournalEntry.fromDoc(doc) : null);
+  }
+
   Future<void> addEntry({
     required String uid,
     required String text,
