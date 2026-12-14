@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/journal_entry.dart';
+import '../../services/config_service.dart';
 import '../../services/firestore_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/tone_service.dart';
@@ -97,15 +98,16 @@ class EntryDetailScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: AppTheme.wireframeBox(context),
-                child: Text(
-                  toneText,
-                  style: Theme.of(context).textTheme.bodyMedium,
+              if (ConfigService.toneCheckOn)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: AppTheme.wireframeBox(context),
+                  child: Text(
+                    toneText,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
-              ),
               const SizedBox(height: 18),
               Align(
                 alignment: Alignment.centerLeft,
