@@ -28,7 +28,7 @@ Mental Zen is not medical care. If you are in crisis, call or text 988.
 - `functions` Cloud Functions and their tests
 - `functions/eval` the 60 entry tone test set
 
-More about the AI feature is in [AI_FEATURE.md](AI_FEATURE.md) and our AI use is in [AI_Usage_Log.md](AI_Usage_Log.md).
+More about the AI feature is in [AI_FEATURE.md](AI_FEATURE.md) and our AI use is in [AI_Usage_Log.md](AI_Usage_Log.md). The demo steps are in [DEMO.md](DEMO.md).
 
 ## Setup
 
@@ -69,7 +69,7 @@ npm run eval
 ```
 
 - `npm test` checks the tone, insights and reminder time logic
-- `npm run test:emulator` checks the rules (user B can't read user A) and runs the real functions in the emulator
+- `npm run test:emulator` checks the Firestore and Storage rules (user B can't read user A) and runs the real functions in the emulator
 
 ## Known limits
 
